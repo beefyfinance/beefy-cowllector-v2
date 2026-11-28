@@ -302,7 +302,6 @@ const defaultAlertingConfig: RpcConfig['alerting'] = {
 };
 
 const defaultConfig: RpcConfig = {
-    eol: false,
     url: 'changeme',
     retry: defaultRetry,
     harvest: defaultHarvestConfig,
@@ -359,7 +358,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
             maxNativePerTransactionWei: null,
             maxGasPricePerTransactionWei: null,
         },
-        eol: true,
         revenueBridgeHarvest: {
             ...defaultRevenueBridgeHarvestConfig,
             enabled: false,
@@ -491,7 +489,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     canto: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.CANTO_RPC_URL || 'https://canto.slingshot.finance',
-        eol: true,
         transaction: {
             ...defaultTransactionConfig,
             type: 'legacy',
@@ -514,7 +511,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     celo: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.CELO_RPC_URL || 'https://rpc.ankr.com/celo',
-        eol: true,
         unwrap: {
             ...defaultUnwrapConfig,
             // celo's native token is also an erc20 contract
@@ -528,7 +524,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     cronos: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.CRONOS_RPC_URL || 'https://evm.cronos.org',
-        eol: true,
         unwrap: {
             ...defaultUnwrapConfig,
             minAmountOfWNativeWei: bigintMultiplyFloat(ONE_ETHER, 1.5), // 1.5 cro
@@ -538,7 +533,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     emerald: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.EMERALD_RPC_URL || 'https://emerald.oasis.dev',
-        eol: true,
         transaction: {
             ...defaultTransactionConfig,
             type: 'legacy',
@@ -651,7 +645,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     fantom: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.FANTOM_RPC_URL || 'https://rpc.ankr.com/fantom',
-        eol: true,
         unwrap: {
             ...defaultUnwrapConfig,
             minAmountOfWNativeWei: ONE_ETHER,
@@ -687,7 +680,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     fuse: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.FUSE_RPC_URL || 'https://rpc.fuse.io',
-        eol: true,
         transaction: {
             ...defaultTransactionConfig,
             type: 'legacy',
@@ -709,7 +701,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     gnosis: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.GNOSIS_RPC_URL || 'https://rpc.gnosis.io',
-        eol: true,
         harvest: {
             ...defaultHarvestConfig,
             profitabilityCheck: {
@@ -726,7 +717,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     heco: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.HECO_RPC_URL || 'https://http-mainnet.hecochain.com',
-        eol: true,
         revenueBridgeHarvest: {
             ...defaultRevenueBridgeHarvestConfig,
             enabled: false,
@@ -752,7 +742,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     kava: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.KAVA_RPC_URL || 'https://evm.kava.io',
-        eol: true,
         transaction: {
             ...defaultTransactionConfig,
             type: 'legacy',
@@ -770,7 +759,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     linea: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.LINEA_RPC_URL || 'https://rpc.linea.build',
-        eol: true,
         contracts: {
             ...defaultContracts,
             harvestLens: { kind: 'v2', address: getAddress('0x4FE8b35C2AA9a581aa244c959582d56A3A9da596') },
@@ -788,7 +776,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     lisk: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.LISK_RPC_URL || 'https://lisk.drpc.org',
-        eol: true,
         batch: {
             jsonRpc: false,
             multicall: false, // drpc has low timeout so we avoid using multicall
@@ -826,7 +813,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     manta: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.MANTA_RPC_URL || 'https://pacific-rpc.manta.network/http',
-        eol: true,
         contracts: {
             ...defaultContracts,
             harvestLens: { kind: 'v2', address: getAddress('0x71e4DF2Bdc7ce0b2dc7CDB9EaC983B251F8A0B58') },
@@ -856,7 +842,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     mantle: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.MANTLE_RPC_URL || 'https://rpc.mantle.xyz',
-        eol: true,
         contracts: {
             ...defaultContracts,
             harvestLens: { kind: 'v2', address: getAddress('0xDe67C516FECC039EA2A303Bf8507d2b05543e316') },
@@ -907,7 +892,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     mode: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.MODE_RPC_URL || 'https://mainnet.mode.network',
-        eol: true,
         contracts: {
             ...defaultContracts,
             harvestLens: { kind: 'v2', address: getAddress('0x71e4DF2Bdc7ce0b2dc7CDB9EaC983B251F8A0B58') },
@@ -972,7 +956,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     metis: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.METIS_RPC_URL || 'https://andromeda.metis.io/?owner=1088',
-        eol: true,
         transaction: {
             ...defaultTransactionConfig,
             type: 'legacy',
@@ -997,7 +980,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     moonbeam: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.MOONBEAM_RPC_URL || 'https://rpc.ankr.com/moonbeam',
-        eol: true,
         contracts: {
             ...defaultContracts,
             harvestLens: { kind: 'v2', address: getAddress('0x71e4DF2Bdc7ce0b2dc7CDB9EaC983B251F8A0B58') },
@@ -1017,7 +999,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.MOONRIVER_RPC_URL || 'https://moonriver.api.onfinality.io/public',
         // moonriver has tighter rate limiting
-        eol: true,
         retry: {
             ...defaultRetry,
             exponentialDelayMs: 1000,
@@ -1038,7 +1019,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     one: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.ONE_RPC_URL || 'https://rpc.ankr.com/harmony',
-        eol: true,
         transaction: {
             ...defaultTransactionConfig,
             type: 'legacy',
@@ -1123,7 +1103,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     real: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.REAL_RPC_URL || 'https://real.drpc.org',
-        eol: true,
         transaction: {
             ...defaultTransactionConfig,
             type: 'legacy',
@@ -1204,7 +1183,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     saga: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.SAGA_RPC_URL || 'https://sagaevm.jsonrpc.sagarpc.io',
-        eol: true,
         batch: {
             ...defaultBatch,
             multicall: false,
@@ -1245,7 +1223,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     scroll: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.SCROLL_RPC_URL || 'https://rpc.scroll.io',
-        eol: true,
         contracts: {
             ...defaultContracts,
             harvestLens: { kind: 'v2', address: getAddress('0x71e4DF2Bdc7ce0b2dc7CDB9EaC983B251F8A0B58') },
@@ -1281,7 +1258,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     sei: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.SEI_RPC_URL || 'https://evm-rpc.sei-apis.com',
-        eol: true,
         contracts: {
             ...defaultContracts,
             harvestLens: { kind: 'v2', address: getAddress('0x71e4DF2Bdc7ce0b2dc7CDB9EaC983B251F8A0B58') },
@@ -1345,7 +1321,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     unichain: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.UNICHAIN_RPC_URL || 'https://mainnet.unichain.org',
-        eol: true,
         contracts: {
             ...defaultContracts,
             harvestLens: { kind: 'v2', address: getAddress('0x71e4DF2Bdc7ce0b2dc7CDB9EaC983B251F8A0B58') },
@@ -1369,7 +1344,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     zkevm: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.ZKEVM_RPC_URL || 'https://rpc.ankr.com/polygon_zkevm',
-        eol: true,
         transaction: {
             ...defaultTransactionConfig,
             type: 'legacy',
@@ -1403,7 +1377,6 @@ export const RPC_CONFIG: Record<Chain, RpcConfig> = {
     zksync: {
         ...defaultConfig,
         url: RPC_FORCE_URL || process.env.ZKSYNC_RPC_URL || 'https://rpc.ankr.com/zksync_era',
-        eol: true,
         contracts: {
             ...defaultContracts,
             deployer: null,

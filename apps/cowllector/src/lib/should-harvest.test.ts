@@ -24,7 +24,6 @@ function createMockRpcConfig(
 ): RpcConfig {
     return {
         url: 'https://test.rpc',
-        eol: false,
         timeoutMs: 60000,
         batch: {
             jsonRpc: undefined,

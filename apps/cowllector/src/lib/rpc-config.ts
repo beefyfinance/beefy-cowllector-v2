@@ -2,8 +2,6 @@ import type { Hex, HttpTransportConfig, MulticallBatchOptions } from 'viem';
 
 export type RpcConfig = {
     url: string;
-    // local eol flag; a chain is skipped if this is true or if Beefy API `/chains` is not `status: "active"`
-    eol: boolean;
     timeoutMs: number;
     batch: {
         // https://viem.sh/docs/clients/transports/http.html#batch-batchsize-optional

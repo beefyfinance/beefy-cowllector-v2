@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { rootLogger } from '../util/logger';
 import { allChainIds, type Chain } from './chain';
-import { BEEFY_API_URL, RPC_CONFIG } from './config';
+import { BEEFY_API_URL } from './config';
 
 const logger = rootLogger.child({ module: 'chain-status' });
 
@@ -24,36 +24,31 @@ async function fetchBeefyChainStatuses(): Promise<BeefyChainApiStatuses> {
 }
 
 /**
- * A chain is eol if the local config says so, or if Beefy API `/chains` does not report `status: "active"`.
- * Config eol is a required extra check so a chain cannot be reactivated from the API alone.
- * `apiStatuses === null` means the API request failed; only the local config is used.
+ * A chain is eol unless Beefy API `/chains` reports `status: "active"` for it.
+ * Chains missing from the API are considered eol.
  */
-export function isChainEol(chain: Chain, apiStatuses: BeefyChainApiStatuses | null): boolean {
-    if (RPC_CONFIG[chain].eol) {
-        return true;
-    }
-    if (apiStatuses === null) {
-        return false;
-    }
+export function isChainEol(chain: Chain, apiStatuses: BeefyChainApiStatuses): boolean {
     return apiStatuses[chain] !== 'active';
 }
 
-export async function getBeefyChainApiStatuses(): Promise<BeefyChainApiStatuses | null> {
+/**
+ * Fetch chain statuses from the Beefy API. Throws if the API is unreachable: there is no local fallback,
+ * so we fail closed rather than risk acting on a chain that is actually eol.
+ */
+export async function getBeefyChainApiStatuses(): Promise<BeefyChainApiStatuses> {
+    let statuses: BeefyChainApiStatuses;
     try {
-        const statuses = await fetchBeefyChainStatuses();
-        logger.info({
-            msg: 'Got chain statuses from api',
-            data: {
-                active: allChainIds.filter((chain) => !isChainEol(chain, statuses)),
-                eol: allChainIds.filter((chain) => isChainEol(chain, statuses)),
-            },
-        });
-        return statuses;
+        statuses = await fetchBeefyChainStatuses();
     } catch (error) {
-        logger.error({
-            msg: 'Failed to fetch chain statuses from api, using local config only',
-            data: { error },
-        });
-        return null;
+        logger.error({ msg: 'Failed to fetch chain statuses from api', data: { error } });
+        throw error;
     }
+    logger.info({
+        msg: 'Got chain statuses from api',
+        data: {
+            active: allChainIds.filter((chain) => !isChainEol(chain, statuses)),
+            eol: allChainIds.filter((chain) => isChainEol(chain, statuses)),
+        },
+    });
+    return statuses;
 }

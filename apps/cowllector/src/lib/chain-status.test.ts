@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { getBeefyChainApiStatuses, isChainEol } from './chain-status';
-import { RPC_CONFIG } from './config';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -17,21 +16,8 @@ describe('isChainEol', () => {
         expect(isChainEol('rootstock', { ethereum: 'active' })).toBe(true);
     });
 
-    it('is eol when local config says eol even if the api says active', () => {
-        expect(RPC_CONFIG.linea.eol).toBe(true);
-        expect(isChainEol('linea', { linea: 'active' })).toBe(true);
-    });
-
-    it('is not eol only when the api says active and local config does not', () => {
-        expect(RPC_CONFIG.ethereum.eol).toBe(false);
+    it('is not eol when the api says active', () => {
         expect(isChainEol('ethereum', { ethereum: 'active' })).toBe(false);
-    });
-
-    it('uses only local config when the api request failed', () => {
-        expect(RPC_CONFIG.ethereum.eol).toBe(false);
-        expect(RPC_CONFIG.linea.eol).toBe(true);
-        expect(isChainEol('ethereum', null)).toBe(false);
-        expect(isChainEol('linea', null)).toBe(true);
     });
 });
 
@@ -56,9 +42,9 @@ describe('getBeefyChainApiStatuses', () => {
         expect(isChainEol('berachain', statuses)).toBe(true);
     });
 
-    it('returns null when the api request fails', async () => {
+    it('throws when the api request fails', async () => {
         mockedAxios.get.mockRejectedValueOnce(new Error('network down'));
 
-        await expect(getBeefyChainApiStatuses()).resolves.toBeNull();
+        await expect(getBeefyChainApiStatuses()).rejects.toThrow('network down');
     });
 });
