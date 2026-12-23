@@ -1,0 +1,31 @@
+{
+  "id": "js-dependencies",
+  "version": "1.0.0",
+  "name": "JavaScript dependencies",
+  "description": "Install the workspace's dependencies once the container is created, with whichever package manager it uses (pnpm, npm, yarn classic or berry, bun), into node_modules on its own volume, apart from the host's; every tool's cache on another volume, at /cache (install.sh says what goes where and why)",
+  "containerEnv": {
+    "XDG_CACHE_HOME": "/cache",
+    "npm_config_cache": "/cache/npm",
+    "pnpm_config_store_dir": "/cache/pnpm-store",
+    "YARN_GLOBAL_FOLDER": "/cache/yarn-berry",
+    "BUN_INSTALL_CACHE_DIR": "/cache/bun",
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+  },
+  "mounts": [
+    {
+      "source": "node-modules",
+      "target": "/workspace/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "cache",
+      "target": "/cache",
+      "type": "volume"
+    }
+  ],
+  "postCreateCommand": "install-dependencies",
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/node",
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}

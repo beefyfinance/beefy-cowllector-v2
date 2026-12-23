@@ -1,9 +1,10 @@
 pre-commit:
   parallel: true
   commands:
-    git-secrets:
-      run: ./scripts/git-secrets-check.sh
-      fail_text: "Secrets detected in staged files, run './scripts/git-secrets-check.sh' for details"
+    secretlint:
+      env:
+        COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      run: pnpm exec secretlint --maskSecrets {staged_files}
     format:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,sol}"
       env:

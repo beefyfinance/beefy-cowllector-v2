@@ -1,0 +1,27 @@
+{
+  "id": "claude-code",
+  "version": "1.1.1",
+  "name": "Claude Code",
+  "description": "Install the Claude Code CLI (claude) globally and the VS Code extension, both pinned to the same release, auto-update off; unlike ghcr.io/anthropics/devcontainer-features/claude-code, which installs the latest of each",
+  "documentationURL": "https://docs.anthropic.com/en/docs/claude-code",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "2.1.354",
+      "description": "@anthropic-ai/claude-code release (keep in step with the anthropic.claude-code extension below)"
+    }
+  },
+  "containerEnv": {
+    "DISABLE_AUTOUPDATER": "1"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code@2.1.354"
+      ]
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/node"
+  ]
+}

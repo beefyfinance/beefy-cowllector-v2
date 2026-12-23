@@ -8,10 +8,9 @@ After every run of harvests in every chain, you can find the `harvest report` in
 
 # 📖 Prerequisites
 
-In order to run the project you need `node>=26`, `pnpm>=11`, `docker` with the `docker compose v2`, `foundry`, and `git-secrets` installed on our development machines
+In order to run the project you need `node>=26`, `pnpm>=11`, `docker` with the `docker compose v2`, and `foundry` installed on our development machines
 
 - Install foundry: https://book.getfoundry.sh/getting-started/installation
-- Install git-secrets: `brew install git-secrets`
 
 # 🏗️ Monorepo layout
 

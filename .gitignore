@@ -48,8 +48,7 @@ yarn-error.log*
 # turbo
 .turbo
 
-# git-secrets
-.git-secrets-installed
+# service account keys
 *-key.json
 
 # local dbs

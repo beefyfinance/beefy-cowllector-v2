@@ -1,0 +1,78 @@
+# Self-contained Compose stack for the dev devcontainer.
+# Brings up the workspace container (`dev`) alongside a Postgres, the repository's docker-compose.dev.yml one, which the
+# apps reach at localhost:5432 as on the host (devcontainer.json's service-ports). `pnpm infra:*` and `pg:console` run
+# docker, which this container has no access to: this stack replaces them, psql the console.
+#
+# No `name`: the devcontainer CLI names the project after the repository's folder, `<folder>_devcontainer`, and
+# Compose names the containers, volumes and network after the project, so a copy of this folder in another repository
+# gets its own of each. The `_devcontainer` suffix keeps it apart from the repository's own Compose project (its
+# folder's name by default), so neither's `down` stops the other. To pick another, a top-level `name` here.
+services:
+  dev:
+    # a dated image release (5.2.7, built 2026-11-20), not the moving 26-bookworm: Node 26, as the node feature's;
+    # Debian 12
+    image: mcr.microsoft.com/devcontainers/javascript-node:5.2.7-26-bookworm
+    # keep the container alive so the devcontainer CLI can attach and run lifecycle hooks
+    command: sleep infinity
+    # tini as PID 1: reaps the processes orphaned on ctrl+c (dev servers, the package manager's task shells), which
+    # `sleep infinity` as PID 1 never would, so they piled up as <defunct> zombies
+    init: true
+    user: node
+    # mirror the previous runArgs hardening
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # optional, gitignored (./.gitignore): GH_TOKEN for gh, a fine-grained token on this repository with read-only
+    # Actions, Pull requests, Contents and Commit statuses. Compose also reads it for this file's ${…}: POSTGRES_PORT
+    # move the host ports, for two of these stacks side by side
+    env_file:
+      - path: .env
+        required: false
+    # set on the container itself, so every process sees it (any terminal, `docker exec`, the devcontainer CLI), not
+    # only those VS Code spawns after attaching; over env_file's values
+    environment:
+      NODE_ENV: development
+      ZSH_THEME: agnoster
+      # project-specific: the bot refuses any other time zone (apps/cowllector/src/lib/config.ts)
+      TZ: UTC
+    volumes:
+      # workspace bind (replaces devcontainer.json workspaceMount); path is relative
+      # to this compose file, so .. resolves to the repo root
+      - ..:/workspace:cached
+      # The home directory, kept across rebuilds in ~/.devcontainer/<project> on the host (prepare-host.sh creates it,
+      # from the same project name; HOME, else USERPROFILE on Windows): logins (Claude Code, gh), shell
+      # history, VS Code's server. Outside the workspace, so nothing that reads it (a build, a dependency's script,
+      # `grep -r`, an agent's search) reads them. It hides the image's home directory: ./features/home copies in the
+      # image's files it lacks (oh-my-zsh, .zshrc) on each creation, and this folder's features install outside it.
+      # The other volumes, node_modules and the cache, come with the feature that uses them (./features/js-dependencies)
+      - ${HOME:-${USERPROFILE}}/.devcontainer/${COMPOSE_PROJECT_NAME}:/home/node
+      # project-specific: host Foundry config (read-only), HOME else USERPROFILE (Windows), the same precedence as
+      # prepare-host.sh, which creates it before the container starts
+      - ${HOME:-${USERPROFILE}}/.foundry/foundry.toml:/home/node/.foundry/foundry.toml:ro
+    depends_on:
+      - postgres
+
+  # the repository's docker-compose.dev.yml database: its release, credentials and host port
+  postgres:
+    image: postgres:15.4
+    environment:
+      POSTGRES_USER: beefy_cowllector
+      POSTGRES_PASSWORD: beefy_cowllector
+      POSTGRES_DB: beefy_cowllector
+      TZ: UTC
+    # published for the host's own tools, on a port no other project's dev container publishes, so they run side by
+    # side, beside the repository's own Postgres too (docker-compose.dev.yml's 5432). Inside, the repository's .env
+    # reaches it at localhost:5432 all the same (service-ports)
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beefy_cowllector -d beefy_cowllector"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:

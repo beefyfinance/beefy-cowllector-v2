@@ -25,6 +25,9 @@
       "dependsOn": ["^build"],
       "outputs": []
     },
+    "//#test:secretlint": {
+      "cache": false
+    },
     "test:ts": {
       "dependsOn": ["^build"],
       "outputs": []

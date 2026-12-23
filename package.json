@@ -15,9 +15,10 @@
     "dev:api": "turbo run dev --filter=@beefyfinance/cowllector-api",
     "format": "turbo format",
     "format:safe": "turbo format:safe",
-    "test": "turbo run test",
+    "test": "turbo run test //#test:secretlint",
     "test:unit": "turbo run test:unit",
-    "test:lint": "turbo run test:lint",
+    "test:lint": "turbo run test:lint //#test:secretlint",
+    "test:secretlint": "git ls-files -z | xargs -0 secretlint --maskSecrets",
     "test:ts": "turbo run test:ts",
     "test:unused-exports": "turbo run test:unused-exports",
     "precommit": "lefthook run pre-commit",
@@ -37,6 +38,7 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "lefthook": "2.0.12",
+    "secretlint": "14.1.0",
     "turbo": "2.8.0",
     "typescript": "catalog:"
   },

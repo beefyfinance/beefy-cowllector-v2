@@ -1,0 +1,17 @@
+{
+  "id": "service-ports",
+  "version": "1.0.0",
+  "name": "Service ports on localhost",
+  "description": "Forward ports of the container's own localhost to the Compose services beside it (or to the host), so the repository's .env files and defaults, written for the host (localhost:<port>), work unchanged inside the container",
+  "options": {
+    "ports": {
+      "type": "string",
+      "default": "",
+      "description": "Comma-separated <localhost port>=<host>:<port>, e.g. 55433=postgres:5432,28123=host.docker.internal:28123"
+    }
+  },
+  "postStartCommand": "service-ports",
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}

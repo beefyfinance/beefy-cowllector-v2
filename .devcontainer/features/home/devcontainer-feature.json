@@ -1,0 +1,11 @@
+{
+  "id": "home",
+  "version": "1.0.0",
+  "name": "Home directory seed",
+  "description": "Fill a home directory mounted over the image's (kept across rebuilds) with the image's files it lacks, each time the container is created: oh-my-zsh, .zshrc, .bashrc. Never overwrites a file already there",
+  "onCreateCommand": "seed-home",
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/devcontainers/features/node"
+  ]
+}

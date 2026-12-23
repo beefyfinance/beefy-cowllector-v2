@@ -1,0 +1,121 @@
+{
+  // Threat model: trusted human dev; full git write, real .env for local stack. Claude Code (the extension and the CLI)
+  // runs here too, with the same git access and gh on a read-only GH_TOKEN (./docker-compose.yml).
+  //
+  // Copying this folder to another project: nothing in it names this one (the name below and the Compose project's come
+  // from the repository's folder), and nothing in it is this checkout's (the home directory, caches and dependencies
+  // are Docker volumes). Each feature brings what it needs (volumes, environment, lifecycle commands, VS Code
+  // extensions): adding or dropping one is one entry below. Go through what's marked project-specific: the features
+  // (service-ports among them), forwardPorts, docker-compose.yml's environment and services. The package manager (pnpm,
+  // npm, yarn or bun) is detected (./features/js-dependencies); set the node feature's pnpmVersion to package.json's
+  // packageManager when it's pnpm, and the `p` alias to taste.
+  "name": "${localWorkspaceFolderBasename} (Dev)",
+  // Compose-based: brings up the dev Postgres (docker-compose.dev.yml's) as a sibling service (see
+  // ./docker-compose.yml), at localhost:5432 as on the host (./features/service-ports).
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "runServices": ["dev", "postgres"],
+  // Every version pinned in this folder (features, tools, extensions, the base image) is a release at least 7 days old
+  // when pinned: a compromised release is usually caught and pulled within days
+  "features": {
+    // npm comes with node; yarn classic with the base image, a pinned yarn (berry included) from corepack
+    // (./features/js-dependencies)
+    "ghcr.io/devcontainers/features/node:2.1.2": {
+      "version": "26.14.0",
+      // package.json's packageManager, so pnpm runs that release rather than switching to it
+      "pnpmVersion": "11.13.0",
+      "yarnVersion": "1.22.22",
+      "installYarnUsingCorepack": true
+    },
+    // node_modules on its own volume, installed on create with the project's package manager; every tool's cache on
+    // another, at /cache: kept across rebuilds, safe to delete
+    "./features/js-dependencies": {},
+    // the image's home directory files (oh-my-zsh, .zshrc) into the mounted one (./docker-compose.yml) on each
+    // creation, never overwriting one there
+    "./features/home": {},
+    // project-specific from here to common-utils, then bun to playwright
+    // psql, in place of `pnpm pg:console`'s docker exec
+    "ghcr.io/rocker-org/devcontainer-features/apt-packages:1.0.2": {
+      "packages": "postgresql-client openssh-client"
+    },
+    // git: the base image's own (2.56.1, built from source). On a git security release, bump the image, or add the git feature
+    // gh: PRs and CI runs (`gh pr checks`, `gh run view --log-failed`), authenticated by GH_TOKEN
+    // (./docker-compose.yml)
+    "ghcr.io/devcontainers/features/github-cli:1.1.3": {
+      "version": "2.107.0"
+    },
+    "ghcr.io/devcontainers/features/common-utils:2.7.2": {
+      "installZsh": true,
+      "installOhMyZsh": true,
+      "installOhMyZshConfig": true,
+      "configureZshAsDefaultShell": true
+    },
+    // apps/contracts: forge and anvil (fork tests, RPC_FORCE_URL), stable as CI's foundry-toolchain
+    "./features/foundry": {
+      "foundryVersion": "stable"
+    },
+    // project-specific: the repository's .env files and defaults point at localhost:<the port its own docker compose
+    // publishes>; forwarded from the container's localhost to the services beside it, so the same .env works here
+    "./features/service-ports": {
+      "ports": "5432=postgres:5432"
+    },
+    "./features/shell-aliases": {
+      "aliases": ["p=pnpm", "ll='ls -lah'"]
+    },
+    // Claude Code is the exception to the 7 days: its newest release, for the newest models
+    // `claude` in any terminal and the VS Code extension, both pinned in the feature, in step. Local, not
+    // ghcr.io/anthropics/devcontainer-features/claude-code: that one installs the latest CLI and the latest extension
+    "./features/claude-code": {}
+  },
+  // the container's environment is in ./docker-compose.yml (`environment`), next to its mounts
+  // workspaceFolder must match the bind target in docker-compose.yml; the bind
+  // itself lives in compose (workspaceMount is ignored for Compose devcontainers).
+  "workspaceFolder": "/workspace",
+  // project-specific: forward the dev-server ports running inside the `dev` service. Spec-portable (works for the
+  // headless CLI too), unlike VS Code's implicit auto-forward. The databases are intentionally omitted: they're already
+  // published to the host by the compose `ports` mappings and live in sibling services.
+  "forwardPorts": [3000, 8545],
+  "portsAttributes": {
+    "3000": { "label": "api", "onAutoForward": "notify" },
+    "8545": { "label": "anvil", "onAutoForward": "notify" }
+  },
+  "initializeCommand": "bash .devcontainer/prepare-host.sh",
+  // the container's own mounts (workspace, home directory, host files) are in ./docker-compose.yml, paths relative to
+  // it, as only Compose can pick HOME, else USERPROFILE (${localEnv:…} can't nest); the features bring their own
+  "remoteUser": "node",
+  "updateRemoteUserUID": true,
+  "customizations": {
+    "vscode": {
+      // Installed into the container (each runs on the workspace side), from the Marketplace, nothing else: pick one
+      // from the store and it is any publisher's latest. Each pinned to a stable release at least 7 days old when
+      // pinned (a compromised release is usually caught and pulled within days), auto-update off (settings below)
+      "extensions": [
+        "biomejs.biome@3.8.1", // biome: the repository's formatter and linter (.vscode/extensions.json)
+        "TypeScriptTeam.native-preview@1.0.2", // TypeScript 7 (the catalog's typescript), in place of the built-in TS 5
+        "NomicFoundation.hardhat-solidity@0.9.3",
+        "tamasfe.even-better-toml@0.21.2",
+        "GitHub.vscode-pull-request-github@0.186.0",
+        // the node feature's own, unpinned ESLint (the repository lints with biome)
+        "-dbaeumer.vscode-eslint"
+      ],
+      "settings": {
+        // forward any git alias config from the host to the container
+        // allows us to use git aliases, sign config and ssh key config from the host
+        "remote.containers.copyGitConfig": true,
+        "remote.containers.forwardSSHAgent": true,
+
+        // prevent extensions from updating automatically to prevent supply chain attacks
+        "extensions.autoCheckUpdates": false,
+        "extensions.autoUpdate": false,
+
+        // set default terminal profile to zsh
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "terminal.integrated.profiles.linux": {
+          "zsh": {
+            "path": "/bin/zsh"
+          }
+        }
+      }
+    }
+  }
+}

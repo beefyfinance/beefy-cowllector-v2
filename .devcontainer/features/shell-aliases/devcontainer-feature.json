@@ -1,0 +1,15 @@
+{
+  "id": "shell-aliases",
+  "version": "1.2.0",
+  "name": "Shell aliases",
+  "description": "Configure shell aliases, in an image file that .bashrc and .zshrc source (the line added when the container is created)",
+  "options": {
+    "aliases": {
+      "type": "string",
+      "default": "p=pnpm",
+      "description": "Shell aliases. Pass a JSON array in devcontainer.json (e.g. [\"p=pnpm\", \"ll='ls -lah'\"]) or a comma-separated string."
+    }
+  },
+  "postCreateCommand": "shell-aliases-hook",
+  "installsAfter": ["ghcr.io/devcontainers/features/common-utils"]
+}
