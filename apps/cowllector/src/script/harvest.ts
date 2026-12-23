@@ -11,6 +11,7 @@ import {
     getTransactionDiscordMessageLink,
     getVaultDiscordMessageLink,
 } from '../lib/discord-message';
+import { extractErrorMessage } from '../lib/error-message';
 import { harvestChain } from '../lib/harvest-chain';
 import { createDefaultHarvestReport } from '../lib/harvest-report';
 import { notifyError, notifyHarvestReport } from '../lib/notify';
@@ -145,6 +146,19 @@ async function main() {
                     // update the summary
                     report.timing = result.timing;
                     for (const item of report.details) {
+                        if (result.status === 'rejected' && item.decision === null) {
+                            // the whole chain failed before this vault could be processed
+                            item.decision = {
+                                status: 'fulfilled',
+                                value: {
+                                    shouldHarvest: false,
+                                    level: 'error',
+                                    notHarvestingReason: 'chain harvest failed',
+                                    error: extractErrorMessage(result.reason),
+                                },
+                                timing: result.timing,
+                            };
+                        }
                         const trxStatus = getReportAsyncStatus({ chain, vault: item.vault }, item.transaction);
                         item.summary = {
                             harvested: trxStatus === 'success',
@@ -208,7 +222,8 @@ async function main() {
                         );
                     }
 
-                    if (DISCORD_REPORT_ONLY_FOR_CHAINS.includes(chain)) {
+                    // reports are opt-in per chain, but errors must always be alerted
+                    if (DISCORD_REPORT_ONLY_FOR_CHAINS.includes(chain) || report.summary.statuses.error > 0) {
                         await notifyHarvestReport(report, db_raw_report_id);
                     }
                     logger.debug({

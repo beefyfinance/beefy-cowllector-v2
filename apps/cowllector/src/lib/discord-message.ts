@@ -30,7 +30,8 @@ export function extractHarvestReportItemErrorDiscordMessageDetails(chain: Chain,
                 stratReport.decision.value.notHarvestingReason +
                 (stratReport.decision.value.notHarvestingReason === 'harvest would fail'
                     ? ` (block: ${stratReport.decision.value.blockNumber.toString()}, data: ${stratReport.decision.value.harvestReturnData})`
-                    : '');
+                    : '') +
+                (stratReport.decision.value.notHarvestingReason === 'chain harvest failed' ? `: ${stratReport.decision.value.error}` : '');
             return `- decision 🔥 ${links}: ${errorMsg}`;
         }
         if (stratReport.decision.value.level === 'warning') {

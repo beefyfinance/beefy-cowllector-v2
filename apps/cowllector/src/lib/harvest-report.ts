@@ -166,6 +166,13 @@ export type HarvestReportDecision = Async<
           notHarvestingReason: 'estimated gas price would be too high, waiting until the network is less congested';
       }
     | {
+          // the whole chain failed (rpc down, ...) before this vault could be processed
+          shouldHarvest: false;
+          level: 'error';
+          notHarvestingReason: 'chain harvest failed';
+          error: string;
+      }
+    | {
           shouldHarvest: false;
           level: 'error';
           notHarvestingReason: 'vault needs to be harvested with the no params version but the lens is not v3, please update the lens';

@@ -85,11 +85,36 @@ export async function notifyHarvestReport(report: HarvestReport, db_raw_report_i
         }
     );
 
+    // chain-level failures (rpc down, ...): all vaults of the chain are impacted, say it once
     let errorDetails = '';
+    const chainLevelSteps = [
+        ['fetchGasPrice', report.fetchGasPrice],
+        ['collectorBalanceBefore', report.collectorBalanceBefore],
+        ['collectorBalanceAfter', report.collectorBalanceAfter],
+    ] as const;
+    for (const [step, result] of chainLevelSteps) {
+        if (result?.status === 'rejected') {
+            errorDetails += `- ${step} 🔥 all ${report.details.length} vaults of ${report.chain} affected: ${extractErrorMessage(result)}\n`;
+        }
+    }
     for (const stratReport of report.details) {
         if (stratReport.summary.discordMessage) {
             errorDetails += `${stratReport.summary.discordMessage}\n`;
         }
+    }
+
+    // discord messages are limited to 2000 chars, a failing chain can have hundreds of vaults
+    const MAX_ERROR_DETAILS_CHARS = 1200;
+    if (errorDetails.length > MAX_ERROR_DETAILS_CHARS) {
+        const lines = errorDetails.split('\n').filter(Boolean);
+        let kept = '';
+        let keptCount = 0;
+        for (const line of lines) {
+            if (kept.length + line.length + 1 > MAX_ERROR_DETAILS_CHARS) break;
+            kept += `${line}\n`;
+            keptCount += 1;
+        }
+        errorDetails = `${kept}- ... and ${lines.length - keptCount} more, see full report\n`;
     }
 
     // disable role ping for now
